@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SmartChef AI — AI-powered cooking planner that generates personalized meal plans, grocery lists, and budget analysis based on your kitchen inventory.">
+  <title>SmartChef AI — Smart Cooking Planner</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👨‍🍳</text></svg>">
+</head>
+<body>
+
+  <!-- Ambient Background -->
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="orb orb--1"></div>
+    <div class="orb orb--2"></div>
+    <div class="orb orb--3"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">👨‍🍳</div>
+        <span class="logo-text">SmartChef AI</span>
+      </div>
+      <div class="header-actions">
+        <button class="api-toggle-btn" id="apiToggleBtn" type="button">
+          <span class="dot"></span>
+          <span>Gemini API</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- API Panel -->
+  <div class="api-panel" id="apiPanel">
+    <div class="api-panel-inner">
+      <span style="font-size:1rem;">🔑</span>
+      <input type="password" id="apiKeyInput" placeholder="Paste your Gemini API key for AI-powered generation..." autocomplete="off">
+      <button class="api-save-btn" id="apiSaveBtn" type="button">Save Key</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="app-main">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-badge">
+        <span>✨</span>
+        <span>AI-Powered Meal Planning</span>
+      </div>
+      <h1>Plan Smarter, Cook Better</h1>
+      <p>Enter your budget, preferences, and what's in your kitchen — let AI craft the perfect meal plan for you.</p>
+    </section>
+
+    <!-- Input Section -->
+    <section class="input-section" id="inputSection">
+
+      <!-- Left Column: Preferences -->
+      <div class="glass-card fade-in-up">
+        <h2><span class="icon">⚙️</span> Your Preferences</h2>
+
+        <!-- Budget -->
+        <div class="input-group">
+          <label for="budgetSlider">Daily Budget (₹)</label>
+          <div class="range-wrapper">
+            <input type="range" id="budgetSlider" min="100" max="2000" step="50" value="500">
+            <span class="range-display" id="budgetDisplay">₹500</span>
+          </div>
+        </div>
+
+        <!-- People -->
+        <div class="input-group">
+          <label>Number of People</label>
+          <div class="segmented-control" id="peopleSelector">
+            <button type="button" data-value="1">1</button>
+            <button type="button" data-value="2" class="active">2</button>
+            <button type="button" data-value="3">3</button>
+            <button type="button" data-value="4">4</button>
+            <button type="button" data-value="5">5+</button>
+          </div>
+        </div>
+
+        <!-- Diet -->
+        <div class="input-group">
+          <label for="dietSelect">Dietary Preference</label>
+          <div class="custom-select">
+            <select id="dietSelect">
+              <option value="any">Any (All cuisines)</option>
+              <option value="vegetarian" selected>Vegetarian</option>
+              <option value="vegan">Vegan</option>
+              <option value="non-veg">Non-Vegetarian</option>
+              <option value="eggetarian">Eggetarian</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Cooking Time -->
+        <div class="input-group">
+          <label for="timeSelect">Cooking Time Available</label>
+          <div class="custom-select">
+            <select id="timeSelect">
+              <option value="15">⚡ Quick — 15 min</option>
+              <option value="30" selected>🕐 Standard — 30 min</option>
+              <option value="45">🍳 Extended — 45 min</option>
+              <option value="60">👨‍🍳 Full — 1 hour</option>
+              <option value="90">🏠 Elaborate — 1.5 hours</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Pantry -->
+      <div class="glass-card fade-in-up delay-1">
+        <h2><span class="icon">🧊</span> What's in Your Kitchen?</h2>
+        <div class="pantry-tags" id="pantryTags">
+          <!-- Tags injected by JS -->
+        </div>
+        <div class="pantry-input-row">
+          <input type="text" id="pantryInput" placeholder="Type an ingredient and press Enter...">
+          <button class="add-pantry-btn" id="addPantryBtn" type="button">+</button>
+        </div>
+      </div>
+
+      <!-- Quick Recipes from Pantry -->
+      <div class="glass-card quick-recipes-section fade-in-up delay-2" id="quickRecipesSection">
+        <h2><span class="icon">⚡</span> Quick Recipes from Your Pantry</h2>
+        <div class="quick-recipe-grid" id="quickRecipeGrid">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- Generate Button -->
+      <div class="generate-section fade-in-up delay-3">
+        <button class="generate-btn" id="generateBtn" type="button">
+          <span class="btn-text">✨ Generate Smart Meal Plan</span>
+          <span class="spinner"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Skeleton Loader -->
+    <div class="skeleton-loader" id="skeletonLoader">
+      <div class="skeleton-card">
+        <div class="skeleton-line h-lg w-40"></div>
+        <div class="skeleton-line w-full"></div>
+        <div class="skeleton-line w-80"></div>
+        <div class="skeleton-line w-60"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+        <div class="skeleton-card">
+          <div class="skeleton-line h-lg w-60"></div>
+          <div class="skeleton-line w-full"></div>
+          <div class="skeleton-line w-80"></div>
+          <div class="skeleton-line w-40"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-line h-lg w-60"></div>
+          <div class="skeleton-line w-full"></div>
+          <div class="skeleton-line w-80"></div>
+          <div class="skeleton-line w-40"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-line h-lg w-60"></div>
+          <div class="skeleton-line w-full"></div>
+          <div class="skeleton-line w-80"></div>
+          <div class="skeleton-line w-40"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard (hidden until generation) -->
+    <section class="dashboard" id="dashboard">
+
+      <div class="dashboard-header fade-in-up">
+        <h2>🍽️ Your Personalized Meal Plan</h2>
+        <p id="dashboardSubtitle">Optimized for your preferences and budget</p>
+      </div>
+
+      <!-- Budget Tracker -->
+      <div class="glass-card budget-tracker fade-in-up delay-1" id="budgetTrackerCard">
+        <h2><span class="icon">💰</span> Budget Tracker</h2>
+        <div class="budget-tracker-content">
+          <div class="budget-ring-wrapper">
+            <svg viewBox="0 0 160 160">
+              <defs>
+                <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#3b82f6"/>
+                  <stop offset="50%" stop-color="#6366f1"/>
+                  <stop offset="100%" stop-color="#8b5cf6"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="80" cy="80" r="68"/>
+              <circle class="ring-progress" id="budgetRing" cx="80" cy="80" r="68"
+                stroke-dasharray="427.26"
+                stroke-dashoffset="427.26"/>
+            </svg>
+            <div class="budget-ring-center">
+              <div class="budget-ring-amount" id="ringAmount">₹0</div>
+              <div class="budget-ring-label">Spent</div>
+            </div>
+          </div>
+          <div class="budget-stats">
+            <div class="budget-stat">
+              <div class="budget-stat-label">Total Budget</div>
+              <div class="budget-stat-value neutral" id="statBudget">₹500</div>
+            </div>
+            <div class="budget-stat">
+              <div class="budget-stat-label">Estimated Cost</div>
+              <div class="budget-stat-value" id="statCost">₹0</div>
+            </div>
+            <div class="budget-stat">
+              <div class="budget-stat-label">Savings</div>
+              <div class="budget-stat-value positive" id="statSavings">₹0</div>
+            </div>
+            <div class="budget-stat">
+              <div class="budget-stat-label">Status</div>
+              <div id="statStatus"><span class="status-badge feasible">✓ Feasible</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meal Cards -->
+      <div class="meal-grid">
+        <div class="glass-card meal-card breakfast fade-in-up delay-2" id="breakfastCard">
+          <div class="meal-card-header">
+            <div class="meal-type-icon">🌅</div>
+            <div>
+              <div class="meal-type-label">Breakfast</div>
+            </div>
+          </div>
+          <div class="meal-name" id="breakfastName">—</div>
+          <div class="meal-desc" id="breakfastDesc">Generate a meal plan to see your breakfast.</div>
+          <div class="meal-tags" id="breakfastTags"></div>
+          <div class="meal-ingredients">
+            <div class="meal-ingredients-title">Ingredients</div>
+            <div class="meal-ingredients-list" id="breakfastIngredients"></div>
+          </div>
+        </div>
+
+        <div class="glass-card meal-card lunch fade-in-up delay-3" id="lunchCard">
+          <div class="meal-card-header">
+            <div class="meal-type-icon">☀️</div>
+            <div>
+              <div class="meal-type-label">Lunch</div>
+            </div>
+          </div>
+          <div class="meal-name" id="lunchName">—</div>
+          <div class="meal-desc" id="lunchDesc">Generate a meal plan to see your lunch.</div>
+          <div class="meal-tags" id="lunchTags"></div>
+          <div class="meal-ingredients">
+            <div class="meal-ingredients-title">Ingredients</div>
+            <div class="meal-ingredients-list" id="lunchIngredients"></div>
+          </div>
+        </div>
+
+        <div class="glass-card meal-card dinner fade-in-up delay-4" id="dinnerCard">
+          <div class="meal-card-header">
+            <div class="meal-type-icon">🌙</div>
+            <div>
+              <div class="meal-type-label">Dinner</div>
+            </div>
+          </div>
+          <div class="meal-name" id="dinnerName">—</div>
+          <div class="meal-desc" id="dinnerDesc">Generate a meal plan to see your dinner.</div>
+          <div class="meal-tags" id="dinnerTags"></div>
+          <div class="meal-ingredients">
+            <div class="meal-ingredients-title">Ingredients</div>
+            <div class="meal-ingredients-list" id="dinnerIngredients"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Section -->
+      <div class="bottom-grid">
+
+        <!-- Grocery Shopping List -->
+        <div class="glass-card grocery-card fade-in-up delay-3" id="groceryCard">
+          <h2><span class="icon">🛒</span> Grocery Shopping List</h2>
+          <div id="groceryList">
+            <p style="color:var(--text-tertiary); font-size:0.85rem;">Generate a plan to see your grocery list.</p>
+          </div>
+          <div class="grocery-total-bar" id="groceryTotalBar" style="display:none;">
+            <span class="grocery-total-label">Estimated Total</span>
+            <span class="grocery-total-value" id="groceryTotalValue">₹0</span>
+          </div>
+        </div>
+
+        <!-- Ingredient Substitutions -->
+        <div class="glass-card substitutions-card fade-in-up delay-4" id="substitutionsCard">
+          <h2><span class="icon">🔄</span> Ingredient Substitutions</h2>
+          <div id="substitutionsList">
+            <p style="color:var(--text-tertiary); font-size:0.85rem;">Generate a plan to see substitution suggestions.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Budget Feasibility -->
+      <div class="glass-card feasibility-card fade-in-up delay-5" id="feasibilityCard">
+        <h2><span class="icon">📊</span> Budget Feasibility Analysis</h2>
+        <div class="feasibility-grid" id="feasibilityGrid">
+          <!-- Injected by JS -->
+        </div>
+        <div class="feasibility-bar">
+          <div class="feasibility-bar-fill" id="feasibilityBarFill" style="width: 0%"></div>
+        </div>
+        <div class="feasibility-tips" id="feasibilityTips">
+          <h4>💡 Smart Tips</h4>
+          <ul id="feasibilityTipsList">
+            <li>Generate a meal plan to see personalized budget tips.</li>
+          </ul>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>Built with ❤️ by <strong>SmartChef AI</strong> — Your intelligent kitchen companion</p>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
